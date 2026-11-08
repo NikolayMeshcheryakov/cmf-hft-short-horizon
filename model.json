@@ -1,0 +1,164 @@
+{
+ "type": "ensemble",
+ "members": [
+  {
+   "path": "members/0/model.json",
+   "coef": {
+    "BTCUSDT_PERP": {
+     "y_500ms": 0.9760464200198995,
+     "y_2s": 1.0097495059777728,
+     "y_8s": 1.2503306369648464
+    },
+    "ETHUSDT_PERP": {
+     "y_500ms": 0.8452338854844876,
+     "y_2s": 1.1616916792312375,
+     "y_8s": 1.2347696312881222
+    },
+    "SOLUSDT_PERP": {
+     "y_500ms": 1.5278024769582799,
+     "y_2s": 1.8377199840131955,
+     "y_8s": 2.029942083795497
+    },
+    "1000PEPEUSDT_PERP": {
+     "y_500ms": 2.237061330904192,
+     "y_2s": 2.2890094808328523,
+     "y_8s": 2.513473989654763
+    }
+   },
+   "source": "D:\\hft\\hft_pipeline\\hft_pipeline\\models\\fin17_lgbm\\model.json",
+   "type": "lgbm"
+  },
+  {
+   "path": "members/1/model.json",
+   "coef": {
+    "BTCUSDT_PERP": {
+     "y_500ms": 4816.44452743944,
+     "y_2s": 2543.216150098057,
+     "y_8s": 4884.230272785215
+    },
+    "ETHUSDT_PERP": {
+     "y_500ms": 6935.434419782787,
+     "y_2s": 6014.934567125787,
+     "y_8s": 9567.36912537248
+    },
+    "SOLUSDT_PERP": {
+     "y_500ms": 5685.974510014035,
+     "y_2s": 1581.426737434954,
+     "y_8s": 4191.395230821613
+    },
+    "1000PEPEUSDT_PERP": {
+     "y_500ms": 2474.607571676851,
+     "y_8s": 5157.970063200864
+    }
+   },
+   "source": "D:\\hft\\hft_pipeline\\hft_pipeline\\models\\fin17_ridge\\model.json",
+   "type": "ridge"
+  },
+  {
+   "path": "members/2/model.json",
+   "coef": {
+    "BTCUSDT_PERP": {
+     "y_2s": 0.24186663527721444
+    },
+    "SOLUSDT_PERP": {
+     "y_2s": 0.5471073429912894
+    },
+    "1000PEPEUSDT_PERP": {
+     "y_500ms": 0.27853420898426623,
+     "y_2s": 0.6082662448549621
+    }
+   },
+   "source": "D:\\hft\\hft_pipeline\\hft_pipeline\\models\\fin_cb\\model.json",
+   "type": "catboost"
+  },
+  {
+   "path": "members/3/model.json",
+   "coef": {
+    "BTCUSDT_PERP": {
+     "y_500ms": 1.1024830205565004
+    },
+    "ETHUSDT_PERP": {
+     "y_500ms": 1.0665671644235608,
+     "y_2s": 0.26711809418344706
+    },
+    "SOLUSDT_PERP": {
+     "y_500ms": 1.173697258684277,
+     "y_8s": 0.6621860918010993
+    }
+   },
+   "source": "D:\\hft\\hft_pipeline\\hft_pipeline\\models\\fin_pool\\model.json",
+   "type": "lgbm_pool"
+  },
+  {
+   "path": "members/4/model.json",
+   "coef": {
+    "BTCUSDT_PERP": {
+     "y_500ms": 0.2562692437299893
+    },
+    "ETHUSDT_PERP": {
+     "y_500ms": 0.25520534975123166
+    },
+    "1000PEPEUSDT_PERP": {
+     "y_500ms": 0.5691231782001581
+    }
+   },
+   "source": "D:\\hft\\hft_pipeline\\hft_pipeline\\models\\fin_mlp\\model.json",
+   "type": "mlp"
+  },
+  {
+   "path": "members/5/model.json",
+   "coef": {
+    "BTCUSDT_PERP": {
+     "y_500ms": 0.7009362329883365,
+     "y_2s": 1.3168919036873759,
+     "y_8s": 1.2376282815496389
+    },
+    "ETHUSDT_PERP": {
+     "y_500ms": 0.6765868587343904,
+     "y_2s": 0.9007536620174196,
+     "y_8s": 0.804858749266958
+    },
+    "SOLUSDT_PERP": {
+     "y_500ms": 0.7604645575973392,
+     "y_2s": 0.9533467446647148,
+     "y_8s": 1.09482180182273
+    },
+    "1000PEPEUSDT_PERP": {
+     "y_500ms": 0.5540828378373427,
+     "y_2s": 1.0576913447339398,
+     "y_8s": 0.9724000340657254
+    }
+   },
+   "source": "D:\\hft\\hft_pipeline\\hft_pipeline\\models\\fin_gru\\model.json",
+   "type": "gru"
+  },
+  {
+   "path": "members/6/model.json",
+   "coef": {
+    "BTCUSDT_PERP": {
+     "y_500ms": 1.3593915279765028,
+     "y_2s": 1.4722719281825907,
+     "y_8s": 1.6757966522756056
+    },
+    "ETHUSDT_PERP": {
+     "y_500ms": 1.394314478348334,
+     "y_2s": 1.6444252615503379,
+     "y_8s": 1.8099192831336988
+    },
+    "SOLUSDT_PERP": {
+     "y_500ms": 1.1895323554751376,
+     "y_2s": 1.4232340176338263,
+     "y_8s": 1.0141082898131901
+    },
+    "1000PEPEUSDT_PERP": {
+     "y_500ms": 1.164406357219038,
+     "y_2s": 1.4043139498489998,
+     "y_8s": 1.8407644601030306
+    }
+   },
+   "source": "D:\\hft\\hft_pipeline\\hft_pipeline\\models\\fin_lob\\model.json",
+   "type": "lob"
+  }
+ ],
+ "weights_file": "D:\\hft\\hft_pipeline\\hft_pipeline\\results\\ens17_weights.json"
+}
