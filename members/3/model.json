@@ -1,5 +1,4 @@
 {
- "type": "lgbm_pool",
  "features": [
   "imb1",
   "micro_bps",
@@ -76,49 +75,81 @@
   "sret_5",
   "sret_20",
   "simb1",
-  "savail"
+  "savail",
+  "own_ret_1",
+  "own_ret_2",
+  "own_ret_3",
+  "lead1_ret_1",
+  "lead1_ret_2",
+  "lead1_ret_3",
+  "lead1_avail",
+  "lead2_ret_1",
+  "lead2_ret_2",
+  "lead2_ret_3",
+  "lead2_avail",
+  "alt1_gapdev_50",
+  "alt1_gapdev_150",
+  "alt1_gapdev_600",
+  "alt2_gapdev_50",
+  "alt2_gapdev_150",
+  "alt2_gapdev_600",
+  "pdi_05",
+  "pdi_10",
+  "sbasis_dev_3000",
+  "peer_qi",
+  "peer_qi_20",
+  "peer_dqi_5",
+  "queue_race_50",
+  "queue_race_300",
+  "tfi_1",
+  "tfi_2",
+  "alt1_gapdev_ewm",
+  "alt2_gapdev_ewm"
  ],
- "name": "fin_pool",
- "train": [
-  "2025-09-15",
-  "2026-09-14"
- ],
- "precision": "float32",
  "fhash": "40718fe2cea087ba",
  "features_hash": "5bb8d7ab72eba2d4",
- "pred_std": {
-  "BTCUSDT_PERP": {
-   "y_500ms": 0.1814086895406752,
-   "y_2s": 0.20130349256929078,
-   "y_8s": 0.17510563379529187
-  },
-  "ETHUSDT_PERP": {
-   "y_500ms": 0.18751749226040768,
-   "y_2s": 0.18718312644766702,
-   "y_8s": 0.15178180517674325
-  },
-  "SOLUSDT_PERP": {
-   "y_500ms": 0.1704016930432311,
-   "y_2s": 0.1810296232402304,
-   "y_8s": 0.15101495068857015
-  },
-  "1000PEPEUSDT_PERP": {
-   "y_500ms": 0.17228494826039342,
-   "y_2s": 0.16274362144604673,
-   "y_8s": 0.12310387624877443
-  }
- },
  "features_v2_hash": "5c70d969e1724b07",
  "features_v3_hash": "c5874733fb686a00",
+ "features_v4_hash": "8fe5608f93cfe402",
+ "features_v5_hash": "13c825d9c9b7e3a4",
+ "type": "gru3",
+ "name": "fin20_gru3s",
+ "train": [
+  "2026-04-18",
+  "2026-09-14"
+ ],
+ "precision": "float64",
+ "file": "gru3.npz",
  "inst_index": {
   "BTCUSDT_PERP": 0,
   "ETHUSDT_PERP": 1,
   "SOLUSDT_PERP": 2,
   "1000PEPEUSDT_PERP": 3
  },
- "files": {
-  "y_500ms": "pool_y_500ms.txt",
-  "y_2s": "pool_y_2s.txt",
-  "y_8s": "pool_y_8s.txt"
- }
+ "pred_std": {
+  "BTCUSDT_PERP": {
+   "y_500ms": 0.24948714673519135,
+   "y_2s": 0.2211913764476776,
+   "y_8s": 0.16710133850574493
+  },
+  "ETHUSDT_PERP": {
+   "y_500ms": 0.21710078418254852,
+   "y_2s": 0.1874430924654007,
+   "y_8s": 0.1354837864637375
+  },
+  "SOLUSDT_PERP": {
+   "y_500ms": 0.22021755576133728,
+   "y_2s": 0.1950402706861496,
+   "y_8s": 0.14115935564041138
+  },
+  "1000PEPEUSDT_PERP": {
+   "y_500ms": 0.20458044111728668,
+   "y_2s": 0.17635709047317505,
+   "y_8s": 0.12255540490150452
+  }
+ },
+ "feat_id": "gru3s_105",
+ "layers": 2,
+ "hidden": 256,
+ "seeds": 2
 }

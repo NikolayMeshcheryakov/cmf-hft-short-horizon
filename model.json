@@ -5,160 +5,219 @@
    "path": "members/0/model.json",
    "coef": {
     "BTCUSDT_PERP": {
-     "y_500ms": 0.9760464200198995,
-     "y_2s": 1.0097495059777728,
-     "y_8s": 1.2503306369648464
+     "y_500ms": 0.7490752449659431,
+     "y_2s": 0.7784678807278929,
+     "y_8s": 0.9726903143072257
     },
     "ETHUSDT_PERP": {
-     "y_500ms": 0.8452338854844876,
-     "y_2s": 1.1616916792312375,
-     "y_8s": 1.2347696312881222
+     "y_500ms": 0.7887139828198003,
+     "y_2s": 0.8802627261660609,
+     "y_8s": 0.8833361065317281
     },
     "SOLUSDT_PERP": {
-     "y_500ms": 1.5278024769582799,
-     "y_2s": 1.8377199840131955,
-     "y_8s": 2.029942083795497
+     "y_500ms": 0.8197169868464704,
+     "y_2s": 0.8726912078064186,
+     "y_8s": 0.8271877603200513
     },
     "1000PEPEUSDT_PERP": {
-     "y_500ms": 2.237061330904192,
-     "y_2s": 2.2890094808328523,
-     "y_8s": 2.513473989654763
+     "y_500ms": 1.050906076959157,
+     "y_2s": 0.9598940316589942,
+     "y_8s": 1.025680007834317
     }
    },
-   "source": "D:\\hft\\hft_pipeline\\hft_pipeline\\models\\fin17_lgbm\\model.json",
+   "source": "D:\\hft\\hft_pipeline\\hft_pipeline\\models\\fin25_lgbm\\model.json",
    "type": "lgbm"
   },
   {
    "path": "members/1/model.json",
    "coef": {
-    "BTCUSDT_PERP": {
-     "y_500ms": 4816.44452743944,
-     "y_2s": 2543.216150098057,
-     "y_8s": 4884.230272785215
-    },
     "ETHUSDT_PERP": {
-     "y_500ms": 6935.434419782787,
-     "y_2s": 6014.934567125787,
-     "y_8s": 9567.36912537248
+     "y_8s": 2730.9354524845967
     },
     "SOLUSDT_PERP": {
-     "y_500ms": 5685.974510014035,
-     "y_2s": 1581.426737434954,
-     "y_8s": 4191.395230821613
+     "y_500ms": 5619.441399829204,
+     "y_2s": 1559.6551911755469,
+     "y_8s": 2062.6188952771154
     },
     "1000PEPEUSDT_PERP": {
-     "y_500ms": 2474.607571676851,
-     "y_8s": 5157.970063200864
+     "y_8s": 1032.7903536175922
     }
    },
-   "source": "D:\\hft\\hft_pipeline\\hft_pipeline\\models\\fin17_ridge\\model.json",
+   "source": "D:\\hft\\hft_pipeline\\hft_pipeline\\models\\fin18_ridge\\model.json",
    "type": "ridge"
   },
   {
    "path": "members/2/model.json",
    "coef": {
     "BTCUSDT_PERP": {
-     "y_2s": 0.24186663527721444
+     "y_500ms": 0.40136160236359397,
+     "y_2s": 0.4548866847987257,
+     "y_8s": 0.30168533062502745
+    },
+    "ETHUSDT_PERP": {
+     "y_500ms": 0.2303820224965966,
+     "y_2s": 0.5388216619449053,
+     "y_8s": 0.3726052393036723
     },
     "SOLUSDT_PERP": {
-     "y_2s": 0.5471073429912894
+     "y_2s": 0.2567878665200886,
+     "y_8s": 0.3546188044890185
     },
     "1000PEPEUSDT_PERP": {
-     "y_500ms": 0.27853420898426623,
-     "y_2s": 0.6082662448549621
+     "y_2s": 0.28582020714500433,
+     "y_8s": 0.41170167877253283
     }
    },
-   "source": "D:\\hft\\hft_pipeline\\hft_pipeline\\models\\fin_cb\\model.json",
-   "type": "catboost"
+   "source": "D:\\hft\\hft_pipeline\\hft_pipeline\\models\\fin20_gru3\\model.json",
+   "type": "gru3"
   },
   {
    "path": "members/3/model.json",
    "coef": {
     "BTCUSDT_PERP": {
-     "y_500ms": 1.1024830205565004
+     "y_500ms": 0.4008222520021891,
+     "y_2s": 0.4520971911563415,
+     "y_8s": 0.5984392518589072
     },
     "ETHUSDT_PERP": {
-     "y_500ms": 1.0665671644235608,
-     "y_2s": 0.26711809418344706
+     "y_500ms": 0.6909233449561055,
+     "y_2s": 0.5334952527976381
     },
     "SOLUSDT_PERP": {
-     "y_500ms": 1.173697258684277,
-     "y_8s": 0.6621860918010993
+     "y_500ms": 0.22704820161653208,
+     "y_2s": 0.25635731443614457
+    },
+    "1000PEPEUSDT_PERP": {
+     "y_500ms": 0.48880528096363646,
+     "y_2s": 0.28351567757127005
     }
    },
-   "source": "D:\\hft\\hft_pipeline\\hft_pipeline\\models\\fin_pool\\model.json",
-   "type": "lgbm_pool"
+   "source": "D:\\hft\\hft_pipeline\\hft_pipeline\\models\\fin20_gru3s\\model.json",
+   "type": "gru3"
   },
   {
    "path": "members/4/model.json",
    "coef": {
     "BTCUSDT_PERP": {
-     "y_500ms": 0.2562692437299893
+     "y_2s": 0.24255011919890243,
+     "y_8s": 0.32809903116499767
     },
     "ETHUSDT_PERP": {
-     "y_500ms": 0.25520534975123166
+     "y_2s": 0.26991869160058823
+    },
+    "SOLUSDT_PERP": {
+     "y_2s": 0.25735056426341424,
+     "y_8s": 0.3518559022139666
     },
     "1000PEPEUSDT_PERP": {
-     "y_500ms": 0.5691231782001581
+     "y_2s": 0.27390791705645434
     }
    },
-   "source": "D:\\hft\\hft_pipeline\\hft_pipeline\\models\\fin_mlp\\model.json",
-   "type": "mlp"
+   "source": "D:\\hft\\hft_pipeline\\hft_pipeline\\models\\fin21_gru4o6\\model.json",
+   "type": "gru4"
   },
   {
    "path": "members/5/model.json",
    "coef": {
     "BTCUSDT_PERP": {
-     "y_500ms": 0.7009362329883365,
-     "y_2s": 1.3168919036873759,
-     "y_8s": 1.2376282815496389
+     "y_8s": 0.6374739985808341
     },
     "ETHUSDT_PERP": {
-     "y_500ms": 0.6765868587343904,
-     "y_2s": 0.9007536620174196,
-     "y_8s": 0.804858749266958
+     "y_2s": 0.2687726689413606,
+     "y_8s": 1.4728519448185835
     },
     "SOLUSDT_PERP": {
-     "y_500ms": 0.7604645575973392,
-     "y_2s": 0.9533467446647148,
-     "y_8s": 1.09482180182273
+     "y_2s": 0.25315639422538644,
+     "y_8s": 0.6879287223662934
     },
     "1000PEPEUSDT_PERP": {
-     "y_500ms": 0.5540828378373427,
-     "y_2s": 1.0576913447339398,
-     "y_8s": 0.9724000340657254
+     "y_500ms": 0.690270521504041
     }
    },
-   "source": "D:\\hft\\hft_pipeline\\hft_pipeline\\models\\fin_gru\\model.json",
-   "type": "gru"
+   "source": "D:\\hft\\hft_pipeline\\hft_pipeline\\models\\fin21_gru4e5\\model.json",
+   "type": "gru4"
   },
   {
    "path": "members/6/model.json",
    "coef": {
     "BTCUSDT_PERP": {
-     "y_500ms": 1.3593915279765028,
-     "y_2s": 1.4722719281825907,
-     "y_8s": 1.6757966522756056
+     "y_500ms": 0.6143170237076743,
+     "y_2s": 1.466296011524307,
+     "y_8s": 0.30138016578659715
     },
     "ETHUSDT_PERP": {
-     "y_500ms": 1.394314478348334,
-     "y_2s": 1.6444252615503379,
-     "y_8s": 1.8099192831336988
+     "y_500ms": 0.6824643655231593,
+     "y_2s": 1.6637960430685272,
+     "y_8s": 0.33679713799390976
     },
     "SOLUSDT_PERP": {
-     "y_500ms": 1.1895323554751376,
-     "y_2s": 1.4232340176338263,
-     "y_8s": 1.0141082898131901
+     "y_500ms": 0.4443280736737682,
+     "y_2s": 1.0470092488162637,
+     "y_8s": 0.3202269980694437
     },
     "1000PEPEUSDT_PERP": {
-     "y_500ms": 1.164406357219038,
-     "y_2s": 1.4043139498489998,
-     "y_8s": 1.8407644601030306
+     "y_500ms": 0.4597023043250629,
+     "y_2s": 1.1075193020810443,
+     "y_8s": 0.3454013491622576
     }
    },
-   "source": "D:\\hft\\hft_pipeline\\hft_pipeline\\models\\fin_lob\\model.json",
-   "type": "lob"
+   "source": "D:\\hft\\hft_pipeline\\hft_pipeline\\models\\fin21_gru4v7\\model.json",
+   "type": "gru4t"
+  },
+  {
+   "path": "members/7/model.json",
+   "coef": {
+    "BTCUSDT_PERP": {
+     "y_500ms": 0.8010233601750131,
+     "y_2s": 0.4751455516320121,
+     "y_8s": 1.6037436325926753
+    },
+    "ETHUSDT_PERP": {
+     "y_500ms": 0.9236585425272061,
+     "y_2s": 0.27303491480360886,
+     "y_8s": 1.117950164555188
+    },
+    "SOLUSDT_PERP": {
+     "y_500ms": 0.904418416836672,
+     "y_2s": 0.7701489454178441,
+     "y_8s": 2.119861680711396
+    },
+    "1000PEPEUSDT_PERP": {
+     "y_500ms": 1.1371904268194812,
+     "y_2s": 1.0818597533943501,
+     "y_8s": 2.7313887623285824
+    }
+   },
+   "source": "D:\\hft\\hft_pipeline\\hft_pipeline\\models\\fin21_gru4tcn\\model.json",
+   "type": "gru4t"
+  },
+  {
+   "path": "members/8/model.json",
+   "coef": {
+    "BTCUSDT_PERP": {
+     "y_500ms": 1.0069695899339148,
+     "y_2s": 0.7147789302908861,
+     "y_8s": 1.3034522354652225
+    },
+    "ETHUSDT_PERP": {
+     "y_500ms": 1.138486784134841,
+     "y_2s": 0.8180637116349133,
+     "y_8s": 2.280811494587272
+    },
+    "SOLUSDT_PERP": {
+     "y_500ms": 1.5701485892355311,
+     "y_2s": 1.0191983249083394,
+     "y_8s": 1.4125637793024857
+    },
+    "1000PEPEUSDT_PERP": {
+     "y_500ms": 0.6726162411658532,
+     "y_2s": 1.3353911427066392,
+     "y_8s": 2.7323194124236
+    }
+   },
+   "source": "D:\\hft\\hft_pipeline\\hft_pipeline\\models\\fin21_gru4lstm\\model.json",
+   "type": "gru4t"
   }
  ],
- "weights_file": "D:\\hft\\hft_pipeline\\hft_pipeline\\results\\ens17_weights.json"
+ "weights_file": "D:\\hft\\hft_pipeline\\hft_pipeline\\results\\ens38b_weights.json"
 }

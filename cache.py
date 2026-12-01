@@ -24,7 +24,7 @@ import numpy as np
 
 from common import HORIZONS, TARGET_INSTRUMENTS, dates
 from features import FEATURE_NAMES, compute_features
-from fversion import FHASH, V2HASH, V3HASH, V4HASH, files_hash
+from fversion import FHASH, V2HASH, V3HASH, V4HASH, V5HASH, V6HASH, V6BHASH, V7HASH, files_hash
 from metric import load_targets
 
 TRAIN = ("2025-09-15", "2026-07-14")
@@ -56,11 +56,41 @@ def is_v4(block):
     return block.startswith("v4")
 
 
+def is_v5(block):
+    return block.startswith("v5")
+
+
+def is_v6b(block):
+    return block.startswith("v6b")
+
+
+def is_v6(block):
+    return block.startswith("v6") and not is_v6b(block)
+
+
+def is_v7(block):
+    return block.startswith("v7")
+
+
 def block_hash(block):
-    return V4HASH if is_v4(block) else V3HASH if is_v3(block) else V2HASH if is_v2(block) else FHASH
+    if is_v6b(block):
+        return V6BHASH
+    return V6HASH if is_v6(block) else V7HASH if is_v7(block) else V5HASH if is_v5(block) else V4HASH if is_v4(block) else V3HASH if is_v3(block) else V2HASH if is_v2(block) else FHASH
 
 
 def block_names(block):
+    if is_v6b(block):
+        from features_v6b import V6B_NAMES
+        return V6B_NAMES
+    if is_v6(block):
+        from features_v6 import V6_NAMES
+        return V6_NAMES
+    if is_v7(block):
+        from features_v7 import V7_NAMES
+        return V7_NAMES
+    if is_v5(block):
+        from features_v5 import V5_NAMES
+        return V5_NAMES
     if is_v4(block):
         from features_v4 import V4_NAMES
         return V4_NAMES
@@ -74,6 +104,18 @@ def block_names(block):
 
 
 def block_compute(block):
+    if is_v6b(block):
+        from features_v6b import compute_v6b
+        return compute_v6b
+    if is_v6(block):
+        from features_v6 import compute_v6
+        return compute_v6
+    if is_v7(block):
+        from features_v7 import compute_v7
+        return compute_v7
+    if is_v5(block):
+        from features_v5 import compute_v5
+        return compute_v5
     if is_v4(block):
         from features_v4 import compute_v4
         return compute_v4

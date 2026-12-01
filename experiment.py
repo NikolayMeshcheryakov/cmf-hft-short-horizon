@@ -40,7 +40,7 @@ import numpy as np
 
 from cache import NO_CLIP, TRAIN, VALID, cached_names, check_cache_version, day_available, load_day
 from common import HORIZONS, TARGET_INSTRUMENTS, dates, load_clip
-from fversion import FEATURES_HASH, FEATURES_V2_HASH, FEATURES_V3_HASH, FEATURES_V4_HASH, FHASH
+from fversion import FEATURES_HASH, FEATURES_V2_HASH, FEATURES_V3_HASH, FEATURES_V4_HASH, FEATURES_V5_HASH, FEATURES_V6_HASH, FEATURES_V7_HASH, FHASH
 from metric import day_corr, load_targets
 from train import MIN_DAY_VAR, Accumulator, purge_mask
 
@@ -86,6 +86,13 @@ def load_train(a, inst, feats, clip, max_rows=None, whole_days=False):
         if whole_days and len(rws) > 1 and int(rws[1] - rws[0]) != 5:
             raise SystemExit(f"gru: строки трейна в кэше идут через {int(rws[1] - rws[0])}, а сеть учится "
                              f"с шагом 5 (cache.py --row-step 5)")
+        if getattr(a, "regime_filter", None):
+            sel = regime_rows(a, inst, d, np.asarray(rws))
+            if sel is None:
+                continue
+            X, Y, rws = X[sel], Y[sel], np.asarray(rws)[sel]
+            if len(rws) < 100:
+                continue
         Y = clip_y(Y, inst, clip)
         keep = purge_mask(d, rws, a.valid[0])              # таргеты не должны залезать в валидацию
         X, Y = X[keep], Y[keep]
@@ -98,6 +105,30 @@ def load_train(a, inst, feats, clip, max_rows=None, whole_days=False):
             lob.register(X, inst, d, rws)
         out.append((d, X, Y))
     return out
+
+
+_REGIME = {}
+
+
+def regime_rows(a, inst, d, rws):
+    """Маска строк дня в режимах --regime-keep по GARCH (σ по 10-с доходностям, слева направо по дню —
+    как regimes.py и predict.py). Пороги и параметры GARCH — из --regime-filter."""
+    from regimes import garch_sigma_rows
+    if "rc" not in _REGIME:
+        with open(a.regime_filter) as f:
+            _REGIME["rc"] = json.load(f)
+    rc = _REGIME["rc"]
+    got = load_day(a.cache_dir, "base", inst, d, features=["ret_100"])
+    if got is None:
+        return None
+    Xb, _, rb = got
+    rb = np.asarray(rb)
+    pos = np.searchsorted(rb, rws)
+    if np.any(pos >= len(rb)) or not np.array_equal(rb[np.minimum(pos, len(rb) - 1)], rws):
+        raise SystemExit(f"{inst} {d}: строки базового кэша не совпадают со строками блока")
+    sig = garch_sigma_rows(rb, Xb[:, 0].astype(np.float64), rc["garch"][inst])[pos]
+    lab = np.digitize(sig, rc["thresholds"]["garch"][inst])
+    return np.isin(lab, a.regime_keep)
 
 
 def check_train_coverage(a):
@@ -136,21 +167,36 @@ def check_coverage(a):
 
 
 # ============================================================ модели
-def fit_ridge(train, lam, rw=None):
-    k = train[0][1].shape[1]
+def fit_ridge(train, lam, rw=None, cop=None, ple=None):
+    if cop is not None:
+        from copula import cop_apply
+    if ple is not None:
+        from ple import ple_apply
+    k = train[0][1].shape[1] * (1 if ple is None else len(ple[0]))
     acc = [Accumulator(k) for _ in HORIZONS]
     for d, X, Y in train:
-        X = nan0(X)
+        X = nan0(X) if cop is None else cop_apply(X, cop)    # день за днём — память не растёт
         wd = 1.0 if rw is None else rw(d)
+        use = []                                           # (горизонт, маска строк, вес дня)
         for j in range(len(HORIZONS)):
             m = np.isfinite(Y[:, j])
             if m.sum() < 100:
                 continue
-            y = Y[m, j]
-            v = float(y.var())
+            v = float(Y[m, j].var())
             if not np.isfinite(v) or v < MIN_DAY_VAR:     # вырожденный день (цена стояла) — пропускаем
                 continue
-            acc[j].add(X[m], y, wd / v)
+            use.append((j, m, wd / v))
+        if ple is None:
+            for j, m, w in use:
+                acc[j].add(X[m], Y[m, j], w)
+        else:                                              # разложение раздувает день в 17 раз — кусками
+            from ple import CHUNK
+            for s in range(0, len(X), CHUNK):
+                Z = ple_apply(X[s:s + CHUNK], ple)
+                for j, m, w in use:
+                    mm = m[s:s + CHUNK]
+                    if mm.any():
+                        acc[j].add(Z[mm], Y[s:s + CHUNK][mm, j], w)
     models = []
     for j, h in enumerate(HORIZONS):
         if acc[j].n <= 0:
@@ -163,6 +209,12 @@ def fit_ridge(train, lam, rw=None):
 
 
 def predict_ridge(m, X):
+    if m.get("cop") is not None:
+        from copula import cop_apply
+        X = cop_apply(X, m["cop"])
+    if m.get("ple") is not None:
+        from ple import ple_predict
+        return ple_predict(nan0(X), m["ple"], m["a"], m["b"])
     return m["a"] + nan0(X) @ np.array(m["b"])
 
 
@@ -737,6 +789,38 @@ def feats_id(feats):
 
 
 # ============================================================ сохранение модели для predict.py
+def save_model_meta(feats):
+    """Отпечатки версий кода признаков для model.json (predict.py сверит их при загрузке)."""
+    from features_v2 import V2_NAMES
+    from features_v3 import V3_NAMES
+    from features_v4 import V4_NAMES
+    from features_v5 import V5_NAMES
+    from features_v6 import V6_NAMES
+    from features_v7 import V7_NAMES
+    meta = {"features": list(feats), "fhash": FHASH, "features_hash": FEATURES_HASH}
+    if any(f in V6_NAMES for f in feats):                                    # v6 — признаки агента
+        meta.update({"features_v6_hash": FEATURES_V6_HASH, "features_v2_hash": FEATURES_V2_HASH,
+                     "features_v3_hash": FEATURES_V3_HASH})
+    if any(f in V7_NAMES for f in feats):                                    # v7 зависит от помощников v2–v5
+        meta.update({"features_v7_hash": FEATURES_V7_HASH, "features_v2_hash": FEATURES_V2_HASH,
+                     "features_v3_hash": FEATURES_V3_HASH, "features_v4_hash": FEATURES_V4_HASH,
+                     "features_v5_hash": FEATURES_V5_HASH})
+    from features_v6b import V6B_NAMES
+    if any(f in V6B_NAMES for f in feats):                                   # v6b — новые признаки агента
+        from fversion import FEATURES_V6B_HASH
+        meta.update({"features_v6b_hash": FEATURES_V6B_HASH, "features_v6_hash": FEATURES_V6_HASH,
+                     "features_v2_hash": FEATURES_V2_HASH, "features_v3_hash": FEATURES_V3_HASH})
+    if any(f in V2_NAMES + V3_NAMES + V4_NAMES + V5_NAMES for f in feats):
+        meta["features_v2_hash"] = FEATURES_V2_HASH
+    if any(f in V3_NAMES + V4_NAMES + V5_NAMES for f in feats):
+        meta["features_v3_hash"] = FEATURES_V3_HASH
+    if any(f in V4_NAMES + V5_NAMES for f in feats):
+        meta["features_v4_hash"] = FEATURES_V4_HASH
+    if any(f in V5_NAMES for f in feats):
+        meta["features_v5_hash"] = FEATURES_V5_HASH
+    return meta
+
+
 def save_model(a, kind, feats, all_models, pred_std=None, net=None):
     os.makedirs(a.save, exist_ok=True)
     meta = {"type": kind, "features": feats, "name": a.name, "train": a.train, "precision": "float32",
@@ -746,12 +830,29 @@ def save_model(a, kind, feats, all_models, pred_std=None, net=None):
     from features_v2 import V2_NAMES
     from features_v3 import V3_NAMES
     from features_v4 import V4_NAMES
-    if any(f in V2_NAMES + V3_NAMES + V4_NAMES for f in feats):   # v3 и v4 зависят от помощников v2
+    from features_v5 import V5_NAMES
+    from features_v6 import V6_NAMES
+    from features_v7 import V7_NAMES
+    if any(f in V6_NAMES for f in feats):                                    # v6 — признаки агента
+        meta.update({"features_v6_hash": FEATURES_V6_HASH, "features_v2_hash": FEATURES_V2_HASH,
+                     "features_v3_hash": FEATURES_V3_HASH})
+    if any(f in V7_NAMES for f in feats):                                    # v7 зависит от помощников v2–v5
+        meta.update({"features_v7_hash": FEATURES_V7_HASH, "features_v2_hash": FEATURES_V2_HASH,
+                     "features_v3_hash": FEATURES_V3_HASH, "features_v4_hash": FEATURES_V4_HASH,
+                     "features_v5_hash": FEATURES_V5_HASH})
+    from features_v6b import V6B_NAMES
+    if any(f in V6B_NAMES for f in feats):                                   # v6b — новые признаки агента
+        from fversion import FEATURES_V6B_HASH
+        meta.update({"features_v6b_hash": FEATURES_V6B_HASH, "features_v6_hash": FEATURES_V6_HASH,
+                     "features_v2_hash": FEATURES_V2_HASH, "features_v3_hash": FEATURES_V3_HASH})
+    if any(f in V2_NAMES + V3_NAMES + V4_NAMES + V5_NAMES for f in feats):   # v3–v5 зависят от помощников v2
         meta["features_v2_hash"] = FEATURES_V2_HASH
-    if any(f in V3_NAMES + V4_NAMES for f in feats):              # v4 зависит от помощников v3
+    if any(f in V3_NAMES + V4_NAMES + V5_NAMES for f in feats):              # v4, v5 зависят от помощников v3
         meta["features_v3_hash"] = FEATURES_V3_HASH
-    if any(f in V4_NAMES for f in feats):
+    if any(f in V4_NAMES + V5_NAMES for f in feats):                         # v5 зависит от помощников v4
         meta["features_v4_hash"] = FEATURES_V4_HASH
+    if any(f in V5_NAMES for f in feats):
+        meta["features_v5_hash"] = FEATURES_V5_HASH
     if kind == "ridge":
         meta["coef"] = {inst: {h: all_models[inst][j] for j, h in enumerate(HORIZONS)
                                if all_models[inst][j] is not None} for inst in all_models}
@@ -834,6 +935,15 @@ def main():
     ap.add_argument("--train-day-step", type=int, default=1)
     ap.add_argument("--valid-day-step", type=int, default=1)
     ap.add_argument("--lam", type=float, default=0.01, help="ridge")
+    ap.add_argument("--ple-bins", type=int, default=0,
+                    help="ridge: добавить кусочно-линейное разложение каждого признака на столько корзин (аддитивная "
+                         "модель, ESL 5.2/9.1); 0 — выключено")
+    ap.add_argument("--copula", action="store_true",
+                    help="ridge: копула-преобразование признаков (ранг на трейне → нормальный квантиль), идея Клима")
+    ap.add_argument("--regime-filter", default=None,
+                    help="results/regimes_<ens>.json: учить только на строках трейна в режиме GARCH --regime-keep "
+                         "(модель под режим; прогноз и оценка — на всех строках)")
+    ap.add_argument("--regime-keep", type=int, nargs="+", default=[2], help="0 спокойно, 1 середина, 2 буря")
     ap.add_argument("--max-rows", type=int, default=3_000_000, help="lgbm/hgb: строк на модель")
     ap.add_argument("--rounds", type=int, default=600)
     ap.add_argument("--lr", type=float, default=0.05)
@@ -924,7 +1034,20 @@ def main():
             print(f"  {inst}: загружено {sum(len(x) for _, x, _ in train):,} строк")
             continue
         if a.model == "ridge":
-            models = fit_ridge(train, a.lam, a.rw)
+            cop = None
+            if a.copula:
+                from copula import cop_fit
+                cop = cop_fit(train)
+            ple = None
+            if a.ple_bins:
+                from ple import ple_fit
+                ple = ple_fit(train, a.ple_bins)
+            models = fit_ridge(train, a.lam, a.rw, cop, ple)
+            for m in models:
+                if m is not None and cop is not None:
+                    m["cop"] = cop.tolist()
+                if m is not None and ple is not None:
+                    m["ple"] = ple.tolist()
         elif a.model == "lgbm":
             models = fit_lgbm(train, a)
         elif a.model == "catboost":

@@ -20,7 +20,10 @@ from features import FEATURE_NAMES, compute_features
 from features_v2 import V2_NAMES, compute_v2
 from features_v3 import V3_NAMES, compute_v3
 from features_v4 import V4_NAMES, compute_v4
-from fversion import FEATURES_HASH, FEATURES_V2_HASH, FEATURES_V3_HASH, FEATURES_V4_HASH, FHASH
+from features_v5 import V5_NAMES, compute_v5
+from features_v6 import V6_NAMES, compute_v6
+from features_v7 import V7_NAMES, compute_v7
+from fversion import FEATURES_HASH, FEATURES_V2_HASH, FEATURES_V3_HASH, FEATURES_V4_HASH, FEATURES_V5_HASH, FEATURES_V6_HASH, FEATURES_V7_HASH, FHASH
 
 DEFAULT_MODEL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "model.json")
 
@@ -38,20 +41,35 @@ def check_model_version(m, path):
     elif m.get("fhash") not in (None, FHASH):
         print("ВНИМАНИЕ: common.py отличается от того, с которым обучалась модель — "
               "проверьте, что формулы котировок не менялись", file=sys.stderr)
-    missing = [f for f in m["features"] if f not in FEATURE_NAMES + V2_NAMES + V3_NAMES + V4_NAMES]
+    missing = [f for f in m["features"] if f not in FEATURE_NAMES + V2_NAMES + V3_NAMES + V4_NAMES + V5_NAMES + V6_NAMES + V7_NAMES]
     if missing:
-        raise SystemExit(f"{path}: в features.py / features_v2.py / features_v3.py / features_v4.py нет признаков {missing}")
-    if any(f in V4_NAMES for f in m["features"]):
+        raise SystemExit(f"{path}: в features.py / features_v2.py / features_v3.py / features_v4.py / features_v5.py нет признаков {missing}")
+    if any(f in V6_NAMES for f in m["features"]):
+        f6 = m.get("features_v6_hash")
+        if f6 != FEATURES_V6_HASH:
+            raise SystemExit(f"{path}: модель обучена на другой версии features_v6.py / feature_lab.py ({f6} ≠ {FEATURES_V6_HASH}). "
+                             f"Переобучите модель.")
+    if any(f in V7_NAMES for f in m["features"]):
+        f7 = m.get("features_v7_hash")
+        if f7 != FEATURES_V7_HASH:
+            raise SystemExit(f"{path}: модель обучена на другой версии features_v7.py ({f7} ≠ {FEATURES_V7_HASH}). "
+                             f"Переобучите модель.")
+    if any(f in V5_NAMES + V7_NAMES for f in m["features"]):   # v7 использует помощники из v2–v5
+        f5 = m.get("features_v5_hash")
+        if f5 != FEATURES_V5_HASH:
+            raise SystemExit(f"{path}: модель обучена на другой версии features_v5.py ({f5} ≠ {FEATURES_V5_HASH}). "
+                             f"Переобучите модель.")
+    if any(f in V4_NAMES + V5_NAMES + V7_NAMES for f in m["features"]):   # v5 использует помощники из v4
         f4 = m.get("features_v4_hash")
         if f4 != FEATURES_V4_HASH:
             raise SystemExit(f"{path}: модель обучена на другой версии features_v4.py ({f4} ≠ {FEATURES_V4_HASH}). "
                              f"Переобучите модель.")
-    if any(f in V3_NAMES + V4_NAMES for f in m["features"]):   # v4 использует помощники из v3
+    if any(f in V3_NAMES + V4_NAMES + V5_NAMES + V6_NAMES + V7_NAMES for f in m["features"]):   # v4, v5 используют помощники из v3
         f3 = m.get("features_v3_hash")
         if f3 != FEATURES_V3_HASH:
             raise SystemExit(f"{path}: модель обучена на другой версии features_v3.py ({f3} ≠ {FEATURES_V3_HASH}). "
                              f"Переобучите модель.")
-    if any(f in V2_NAMES + V3_NAMES + V4_NAMES for f in m["features"]):   # v3, v4 используют помощники из v2
+    if any(f in V2_NAMES + V3_NAMES + V4_NAMES + V5_NAMES + V6_NAMES + V7_NAMES for f in m["features"]):   # v3, v4, v5 используют помощники из v2
         f2 = m.get("features_v2_hash")
         if f2 is None:
             raise SystemExit(f"{path}: модель использует признаки v2/v3/v4, но без отпечатка features_v2.py")
@@ -83,6 +101,15 @@ def load_model(path=DEFAULT_MODEL):
     elif m.get("type") == "gru":
         from gru import GRUNumpy
         m["net"] = GRUNumpy.load(os.path.join(base, m["file"]))
+    elif m.get("type") == "gru3":
+        from gru3np import GRU3Numpy
+        m["net"] = GRU3Numpy.load(os.path.join(base, m["file"]))
+    elif m.get("type") == "gru4":
+        from gru4np import GRU4Numpy
+        m["net"] = GRU4Numpy.load(os.path.join(base, m["file"]))
+    elif m.get("type") == "gru4t":                 # сети агента и gru4v7: torch на CPU (gru4t.py)
+        from gru4t import GRU4Torch
+        m["net"] = GRU4Torch.load(base, m)
     elif m.get("type") == "lob":
         from lob import LOBNumpy
         m["net"] = LOBNumpy.load(os.path.join(base, m["file"]))
@@ -122,6 +149,9 @@ def model_predict(model, inst, h, X):
             else:
                 memo.update(X=X, k=k, p=model["net"].predict(X.astype(np.float32), k))
         return memo["p"][:, HORIZONS.index(h)]
+    if model.get("type") in ("gru3", "gru4", "gru4t"):     # посчитано заранее сразу для всех инструментов
+        P = model.get("_pre", {}).get(inst)
+        return None if P is None else P[:, HORIZONS.index(h)]
     if model.get("type") == "lob":                         # сеть на стакане: окна из сырых данных дня
         k = model["inst_index"].get(inst)
         if k is None:
@@ -137,7 +167,21 @@ def model_predict(model, inst, h, X):
         b = model["boosters"].get(inst, {}).get(h)
         return None if b is None else b.predict(X.astype(np.float32))
     c = model["coef"].get(inst, {}).get(h)
+    if c is not None and c.get("ple") is not None:              # ridge с кусочно-линейным разложением (GAM)
+        from ple import ple_predict
+        Z = cop_apply_if(X, c)
+        return ple_predict(np.nan_to_num(Z, nan=0.0), c["ple"], c["a"], c["b"])
+    if c is not None and c.get("cop") is not None:              # ridge с копула-преобразованием
+        from copula import cop_apply
+        return c["a"] + cop_apply(X, c["cop"]) @ np.array(c["b"])
     return None if c is None else c["a"] + X @ np.array(c["b"])
+
+
+def cop_apply_if(X, c):
+    if c.get("cop") is None:
+        return X
+    from copula import cop_apply
+    return cop_apply(X, c["cop"])
 
 
 def single_predict(model, inst, Xall, names, n):
@@ -146,6 +190,12 @@ def single_predict(model, inst, Xall, names, n):
     if model.get("precision", "float32" if model.get("type") != "ridge" else "float64") == "float32":
         X = X.astype(np.float32).astype(np.float64)            # модель училась на кэше (float32)
     out = {}
+    if model.get("type") in ("gru3", "gru4", "gru4t"):
+        for h in HORIZONS:
+            p = model_predict(model, inst, h, X)
+            out[h] = np.zeros(n) if p is None else np.nan_to_num(np.asarray(p, np.float64), nan=0.0,
+                                                                   posinf=0.0, neginf=0.0)
+        return out
     for h in HORIZONS:
         p = model_predict(model, inst, h, X)
         p = np.zeros(n) if p is None else np.asarray(p, dtype=np.float64)
@@ -154,21 +204,62 @@ def single_predict(model, inst, Xall, names, n):
     return out
 
 
+def gru3_precompute(model, Xs, names):
+    """GRU v3 / v4 считают все инструменты одним батчем (те же веса, свой one-hot; у v4 ещё и внимание между
+    активами одного момента) — до основного цикла."""
+    subs = [sub for sub in (model.get("loaded") or [model]) if sub.get("type") in ("gru3", "gru4", "gru4t")]
+    for sub in subs:
+        idx = [names.index(f) for f in sub["features"]]
+        sub["_pre"] = sub["net"].predict({i: X[:, idx] for i, X in Xs.items() if i in sub["inst_index"]})
+
+
+def garch_sigma(ret100, par, step=20):
+    """σ GARCH(1,1) по 10-секундным доходностям (признак ret_100 в строках, кратных 10 с), слева направо по
+    дню; в строке t — значение после последней 10-с точки ≤ t (как regimes.garch_sigma_rows)."""
+    n = len(ret100)
+    k = np.arange(0, n, step)
+    r = np.nan_to_num(ret100[k].astype(np.float32).astype(np.float64))    # как в кэше (float32)
+    v = np.empty(len(k))
+    x = par["var"]
+    for j in range(len(k)):
+        x = par["omega"] + par["alpha"] * r[j] * r[j] + par["beta"] * x
+        v[j] = x
+    return np.sqrt(v)[np.arange(n) // step]
+
+
+def apply_regime(model, inst, Xall, names, out):
+    """Масштаб прогноза по режиму GARCH: спокойно ×1, середина ×g1, буря ×g2 (подобрано regimes.py
+    на внутренней проверке). Режим в t — только по данным до t."""
+    rg = model.get("regime")
+    if not rg or inst not in rg["mult"]:
+        return out
+    sig = garch_sigma(Xall[:, names.index("ret_100")], rg["garch"][inst])
+    lab = np.digitize(sig, rg["thresholds"][inst])
+    for h in HORIZONS:
+        g = np.asarray(rg["mult"][inst].get(h, [1.0, 1.0, 1.0]), np.float64)
+        out[h] = out[h] * g[lab]
+    return out
+
+
 def predict_day(data_dir, date, model):
     """{инструмент: {горизонт: массив 172_800}} — прогноз на полной сетке дня.
     Ансамбль: признаки дня считаются один раз, прогноз = Σ коэф. участника × его прогноз
-    (коэффициент = вес / масштаб прогнозов участника на трейне, задаётся ensemble.py)."""
+    (коэффициент = вес / масштаб прогнозов участника на трейне, задаётся ensemble.py),
+    затем (если задано) масштаб по режиму GARCH."""
     feats = model["features"]
     use_v2 = any(f in V2_NAMES for f in feats)
     use_v3 = any(f in V3_NAMES for f in feats)
     use_v4 = any(f in V4_NAMES for f in feats)
+    use_v5 = any(f in V5_NAMES for f in feats)
+    use_v6 = any(f in V6_NAMES for f in feats)
+    use_v7 = any(f in V7_NAMES for f in feats)
     names = (FEATURE_NAMES + (V2_NAMES if use_v2 else []) + (V3_NAMES if use_v3 else [])
-             + (V4_NAMES if use_v4 else []))
+             + (V4_NAMES if use_v4 else []) + (V5_NAMES if use_v5 else []) + (V6_NAMES if use_v6 else []) + (V7_NAMES if use_v7 else []))
     cache = {}                                   # котировки соседей и спота читаем один раз
     n = len(grid_points(date))
     for sub in model.get("loaded") or [model]:   # сети на стакане нужны сырые данные этого дня
         sub["_ctx"] = (data_dir, date)
-    out = {}
+    Xs = {}
     for inst in TARGET_INSTRUMENTS:
         Xall = compute_features(data_dir, inst, date, cache)
         if use_v2:
@@ -177,6 +268,17 @@ def predict_day(data_dir, date, model):
             Xall = np.hstack([Xall, compute_v3(data_dir, inst, date, cache)])
         if use_v4:
             Xall = np.hstack([Xall, compute_v4(data_dir, inst, date, cache)])
+        if use_v5:
+            Xall = np.hstack([Xall, compute_v5(data_dir, inst, date, cache)])
+        if use_v6:
+            Xall = np.hstack([Xall, compute_v6(data_dir, inst, date, cache)])
+        if use_v7:
+            Xall = np.hstack([Xall, compute_v7(data_dir, inst, date, cache)])
+        Xs[inst] = Xall
+    gru3_precompute(model, Xs, names)
+    out = {}
+    for inst in TARGET_INSTRUMENTS:
+        Xall = Xs[inst]
         if model.get("type") != "ensemble":
             out[inst] = single_predict(model, inst, Xall, names, n)
             continue
@@ -187,6 +289,9 @@ def predict_day(data_dir, date, model):
                 c = mb["coef"].get(inst, {}).get(h, 0.0)
                 if c:
                     out[inst][h] = out[inst][h] + c * ps[h]
+        out[inst] = apply_regime(model, inst, Xall, names, out[inst])
+    for sub in model.get("loaded") or [model]:
+        sub.pop("_pre", None)
     return out
 
 

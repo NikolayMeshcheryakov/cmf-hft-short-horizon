@@ -25,6 +25,10 @@ from features import FEATURE_NAMES, compute_features
 from features_v2 import V2_NAMES, compute_v2
 from features_v3 import V3_NAMES, compute_v3
 from features_v4 import V4_NAMES, compute_v4
+from features_v5 import V5_NAMES, compute_v5
+from features_v6 import V6_NAMES, compute_v6
+from features_v6b import V6B_NAMES, compute_v6b
+from features_v7 import OWN, V7_NAMES, compute_v7
 from predict import DEFAULT_MODEL, load_model, predict_day
 
 TABLES = ["book", "bbo", "trades"]       # по папке на инструмент
@@ -67,11 +71,13 @@ def build_truncated(root, tmp, date, T):
 
 
 def all_features(root, date):
-    """{инструмент: матрица 172_800 × (21 + 39 + 30 + 20)} — все признаки base + v2 + v3 + v4."""
+    """{инструмент: матрица 172_800 × (21 + 39 + 30 + 20 + 9)} — все признаки base + v2 + v3 + v4 + v5."""
     cache, out = {}, {}
     for inst in TARGET_INSTRUMENTS:
         out[inst] = np.hstack([compute_features(root, inst, date, cache), compute_v2(root, inst, date, cache),
-                               compute_v3(root, inst, date, cache), compute_v4(root, inst, date, cache)])
+                               compute_v3(root, inst, date, cache), compute_v4(root, inst, date, cache),
+                               compute_v5(root, inst, date, cache), compute_v6(root, inst, date, cache),
+                               compute_v7(root, inst, date, cache), compute_v6b(root, inst, date, cache)])
     return out
 
 
@@ -81,6 +87,8 @@ def feature_markets():
     out = list(TARGET_INSTRUMENTS) + ["BTCUSDT_SPOT", "ETHUSDT_SPOT", "SOLUSDT_SPOT", "PEPEUSDT_SPOT"]
     for alts in ALT.values():
         out += [v for v in alts.values() if v and v not in out]
+    for own in OWN.values():
+        out += [v for v in own if v and v not in out]
     return out
 
 
@@ -119,7 +127,7 @@ def check_features(a, grid, rng):
     """Причинность КАЖДОГО признака: значения для t <= T на обрезанных данных обязаны точно
     совпасть с полными. Это строже проверки прогнозов: признак с нулевым весом в модели
     прогноз не испортит, но смотреть вперёд всё равно не должен."""
-    names = FEATURE_NAMES + V2_NAMES + V3_NAMES + V4_NAMES
+    names = FEATURE_NAMES + V2_NAMES + V3_NAMES + V4_NAMES + V5_NAMES + V6_NAMES + V7_NAMES + V6B_NAMES
     full = all_features(a.data_dir, a.date)
     tmp = os.path.join(os.path.dirname(os.path.abspath(a.data_dir)), "_causality_tmp")
     Ts = special_times(a.data_dir, a.date, grid, rng) + [int(grid[0] + rng.integers(60_000, 86_400_000))

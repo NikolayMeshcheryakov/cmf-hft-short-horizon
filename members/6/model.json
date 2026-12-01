@@ -1,5 +1,4 @@
 {
- "type": "lob",
  "features": [
   "imb1",
   "micro_bps",
@@ -76,46 +75,141 @@
   "sret_5",
   "sret_20",
   "simb1",
-  "savail"
+  "savail",
+  "own_ret_1",
+  "own_ret_2",
+  "own_ret_3",
+  "lead1_ret_1",
+  "lead1_ret_2",
+  "lead1_ret_3",
+  "lead1_avail",
+  "lead2_ret_1",
+  "lead2_ret_2",
+  "lead2_ret_3",
+  "lead2_avail",
+  "alt1_gapdev_50",
+  "alt1_gapdev_150",
+  "alt1_gapdev_600",
+  "alt2_gapdev_50",
+  "alt2_gapdev_150",
+  "alt2_gapdev_600",
+  "pdi_05",
+  "pdi_10",
+  "sbasis_dev_3000",
+  "peer_qi",
+  "peer_qi_20",
+  "peer_dqi_5",
+  "queue_race_50",
+  "queue_race_300",
+  "tfi_1",
+  "tfi_2",
+  "alt1_gapdev_ewm",
+  "alt2_gapdev_ewm",
+  "bk_imb_1",
+  "bk_dimb_1",
+  "fair_gapdev_600",
+  "lt_bid",
+  "lt_ask",
+  "fair_gapdev_50",
+  "o1_tfi_1",
+  "p_eth_qi",
+  "tod_sin",
+  "p_eth_tfi_1",
+  "p_pepe_tfi_1",
+  "bk_dimb_4",
+  "absret_ewm",
+  "tod_cos",
+  "is_weekend",
+  "p_sol_tfi_1",
+  "p_btc_tfi_1",
+  "p_btc_qi",
+  "bk_thin",
+  "p_sol_qi",
+  "o3_qi",
+  "bk_imb_2",
+  "bk_imb_7",
+  "bk_imb_4",
+  "o1_bk",
+  "p_eth_tfi_5",
+  "p_btc_tfi_5",
+  "p_eth_bk",
+  "p_btc_bk",
+  "o1_age_s",
+  "p_sol_tfi_5",
+  "p_pepe_qi",
+  "p_pepe_bk",
+  "p_sol_bk",
+  "o4_qi",
+  "o1_tfi_5",
+  "absret_5",
+  "o2_ret_5",
+  "p_pepe_tfi_5",
+  "o3_ret_2",
+  "o3_ret_5",
+  "pdd_10",
+  "o3_ret_1",
+  "p_eth_ret_5",
+  "p_pepe_ret_1",
+  "p_sol_ret_5",
+  "p_pepe_ret_5",
+  "p_pepe_ret_2",
+  "o4_ret_5",
+  "p_btc_ret_2"
  ],
- "name": "fin_lob",
- "train": [
-  "2025-09-15",
-  "2026-09-14"
- ],
- "precision": "float32",
  "fhash": "40718fe2cea087ba",
  "features_hash": "5bb8d7ab72eba2d4",
- "pred_std": {
-  "BTCUSDT_PERP": {
-   "y_500ms": 0.22068697194733844,
-   "y_2s": 0.23772782276168827,
-   "y_8s": 0.20885588924212634
-  },
-  "ETHUSDT_PERP": {
-   "y_500ms": 0.21515949569380616,
-   "y_2s": 0.21284032067837827,
-   "y_8s": 0.16575324811202588
-  },
-  "SOLUSDT_PERP": {
-   "y_500ms": 0.1681332996781862,
-   "y_2s": 0.17565628484318643,
-   "y_8s": 0.14791319773910105
-  },
-  "1000PEPEUSDT_PERP": {
-   "y_500ms": 0.17176134324589382,
-   "y_2s": 0.17802287019001803,
-   "y_8s": 0.13581313927910532
-  }
- },
+ "features_v7_hash": "6ca1229dc424956a",
  "features_v2_hash": "5c70d969e1724b07",
  "features_v3_hash": "c5874733fb686a00",
+ "features_v4_hash": "8fe5608f93cfe402",
+ "features_v5_hash": "13c825d9c9b7e3a4",
+ "type": "gru4t",
+ "kind": "gru4v7",
+ "name": "fin21_gru4v7",
+ "train": [
+  "2026-04-18",
+  "2026-09-14"
+ ],
+ "precision": "float64",
+ "file": "gru4t.pt",
+ "norm_file": "gru4t.npz",
+ "net_file": "net.py",
+ "net_sha": "976abcb70e52",
+ "n_main": 105,
  "inst_index": {
   "BTCUSDT_PERP": 0,
   "ETHUSDT_PERP": 1,
   "SOLUSDT_PERP": 2,
   "1000PEPEUSDT_PERP": 3
  },
- "lob_version": 1,
- "file": "lob.npz"
+ "pred_std": {
+  "BTCUSDT_PERP": {
+   "y_500ms": 0.24417360126972198,
+   "y_2s": 0.20459716022014618,
+   "y_8s": 0.16590341925621033
+  },
+  "ETHUSDT_PERP": {
+   "y_500ms": 0.2197916954755783,
+   "y_2s": 0.18031056225299835,
+   "y_8s": 0.14845731854438782
+  },
+  "SOLUSDT_PERP": {
+   "y_500ms": 0.2250589281320572,
+   "y_2s": 0.19102028012275696,
+   "y_8s": 0.15613923966884613
+  },
+  "1000PEPEUSDT_PERP": {
+   "y_500ms": 0.21753208339214325,
+   "y_2s": 0.18058376014232635,
+   "y_8s": 0.1447591334581375
+  }
+ },
+ "feat_id": "gru4v7_155",
+ "hidden": 128,
+ "layers": 2,
+ "cross": "attn",
+ "cross_pos": "end",
+ "heads": 4,
+ "ple_bins": 32,
+ "seeds": 2
 }

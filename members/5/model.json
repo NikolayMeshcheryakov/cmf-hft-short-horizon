@@ -1,5 +1,4 @@
 {
- "type": "gru",
  "features": [
   "imb1",
   "micro_bps",
@@ -76,45 +75,86 @@
   "sret_5",
   "sret_20",
   "simb1",
-  "savail"
+  "savail",
+  "own_ret_1",
+  "own_ret_2",
+  "own_ret_3",
+  "lead1_ret_1",
+  "lead1_ret_2",
+  "lead1_ret_3",
+  "lead1_avail",
+  "lead2_ret_1",
+  "lead2_ret_2",
+  "lead2_ret_3",
+  "lead2_avail",
+  "alt1_gapdev_50",
+  "alt1_gapdev_150",
+  "alt1_gapdev_600",
+  "alt2_gapdev_50",
+  "alt2_gapdev_150",
+  "alt2_gapdev_600",
+  "pdi_05",
+  "pdi_10",
+  "sbasis_dev_3000",
+  "peer_qi",
+  "peer_qi_20",
+  "peer_dqi_5",
+  "queue_race_50",
+  "queue_race_300",
+  "tfi_1",
+  "tfi_2",
+  "alt1_gapdev_ewm",
+  "alt2_gapdev_ewm"
  ],
- "name": "fin_gru",
- "train": [
-  "2025-09-15",
-  "2026-09-14"
- ],
- "precision": "float32",
  "fhash": "40718fe2cea087ba",
  "features_hash": "5bb8d7ab72eba2d4",
- "pred_std": {
-  "BTCUSDT_PERP": {
-   "y_500ms": 0.2139994951616319,
-   "y_2s": 0.22780913084816004,
-   "y_8s": 0.2019992624012875
-  },
-  "ETHUSDT_PERP": {
-   "y_500ms": 0.2217010248774074,
-   "y_2s": 0.22203628853649027,
-   "y_8s": 0.18636810513225538
-  },
-  "SOLUSDT_PERP": {
-   "y_500ms": 0.19724785133171713,
-   "y_2s": 0.20978725853869526,
-   "y_8s": 0.1826781305113098
-  },
-  "1000PEPEUSDT_PERP": {
-   "y_500ms": 0.18047842880373807,
-   "y_2s": 0.18909108124573867,
-   "y_8s": 0.15425750179463832
-  }
- },
  "features_v2_hash": "5c70d969e1724b07",
  "features_v3_hash": "c5874733fb686a00",
+ "features_v4_hash": "8fe5608f93cfe402",
+ "features_v5_hash": "13c825d9c9b7e3a4",
+ "type": "gru4",
+ "kind": "gru4e5",
+ "name": "fin21_gru4e5",
+ "train": [
+  "2026-04-18",
+  "2026-09-14"
+ ],
+ "precision": "float64",
+ "file": "gru4.npz",
  "inst_index": {
   "BTCUSDT_PERP": 0,
   "ETHUSDT_PERP": 1,
   "SOLUSDT_PERP": 2,
   "1000PEPEUSDT_PERP": 3
  },
- "file": "gru.npz"
+ "pred_std": {
+  "BTCUSDT_PERP": {
+   "y_500ms": 0.2447800636291504,
+   "y_2s": 0.21040479838848114,
+   "y_8s": 0.15686914324760437
+  },
+  "ETHUSDT_PERP": {
+   "y_500ms": 0.2205534279346466,
+   "y_2s": 0.1860308200120926,
+   "y_8s": 0.13579097390174866
+  },
+  "SOLUSDT_PERP": {
+   "y_500ms": 0.22044987976551056,
+   "y_2s": 0.1975063681602478,
+   "y_8s": 0.14536389708518982
+  },
+  "1000PEPEUSDT_PERP": {
+   "y_500ms": 0.21730610728263855,
+   "y_2s": 0.1849108189344406,
+   "y_8s": 0.13039319217205048
+  }
+ },
+ "feat_id": "gru4e5_105",
+ "hidden": 256,
+ "layers": 2,
+ "cross": "attn",
+ "cross_pos": "end",
+ "heads": 4,
+ "ple_bins": 32,
+ "seeds": 2
 }

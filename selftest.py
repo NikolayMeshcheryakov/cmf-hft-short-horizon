@@ -1299,6 +1299,65 @@ def integration(work):
         return msg + "; USD1 до листинга, маскировка USDC, predict 3 дня, причинность, отпечаток версии — OK"
     check("признаки v4: кэш, эксперимент, predict, причинность", t_v4)
 
+    def t_v5():
+        import json
+        import features_v5 as f5
+        # EWMA кусками = рекурсия; обрезка массива не меняет начало
+        x = np.random.default_rng(5).normal(size=4321)
+        for hl in (50, 300, 3000):
+            a_, p_, y = 0.5 ** (1 / hl), 0.0, np.empty_like(x)
+            for i, v in enumerate(x):
+                p_ = a_ * p_ + (1 - a_) * v
+                y[i] = p_
+            z = f5.ewma(x, hl)
+            assert np.abs(z - y).max() < 1e-12, hl
+            assert (f5.ewma(x[:1777], hl) == z[:1777]).all(), "EWMA зависит от будущего"
+        run(["cache.py", "--data-dir", dirty, "--cache-dir", cache, "--block", "v5", "--start", days[0],
+             "--end", days[-1], "--split", days[3], "--workers", "2"], "cache v5")
+        base = ["experiment.py", "--cache-dir", cache, "--data-dir", dirty, "--train", days[0], days[2],
+                "--valid", days[3], days[4], "--results", res, "--block", "base+v2+v3+v4+v5"]
+        out = run(base + ["--name", "st_v5", "--model", "ridge", "--ref", "st_v4",
+                          "--save", os.path.join(models, "st_v5")], "exp v5 ridge")
+        assert f"признаков {110 + len(f5.V5_NAMES)}" in out, out[:300]
+        msg = f"ridge base+v2+v3+v4+v5 SCORE {float(out.split('SCORE:')[1].split()[0]):.4f}"
+        ix = f5.V5_NAMES.index
+        X3 = f5.compute_v5(dirty, "BTCUSDT_PERP", days[3])          # маскировка USDC в окне d3
+        win = slice(6 * 7200 + 10, 6 * 7200 + 3600)
+        assert (X3[win, ix("alt1_gapdev_ewm")] == 0).all(), "медленное отклонение разрыва в окне маскировки"
+        for n in f5.V5_NAMES:
+            assert np.abs(X3[:, ix(n)]).max() > 0, f"{n} пустой"
+            assert np.isfinite(X3[:, ix(n)]).all(), f"{n}: NaN/inf"
+        import pyarrow.parquet as pq
+        mp = os.path.join(models, "st_v5", "model.json")
+        for dd in days[1:4]:
+            p = os.path.join(work, "preds_v5", f"{dd}.parquet")
+            run(["predict.py", "--data-dir", dirty, "--date", dd, "--out", p, "--model", mp], f"predict v5 {dd}")
+            t = pq.read_table(p)
+            assert t.num_rows == 4 * 172_800
+            for c in ("pred_500ms", "pred_2s", "pred_8s"):
+                assert np.isfinite(t[c].to_numpy()).all(), f"{dd} {c}: NaN/inf"
+        for dd in (days[1], days[3]):
+            o = run(["causality_check.py", "--data-dir", dirty, "--date", dd, "--trials", "2", "--model", mp],
+                    f"causality v5 {dd}")
+            assert "утечек не найдено" in o, o[-600:]
+        o = run(["causality_check.py", "--data-dir", dirty, "--date", days[3], "--trials", "2", "--features"],
+                "causality признаков v5")
+        assert "утечек не найдено" in o, o[-600:]
+        with open(mp) as fh:
+            meta = json.load(fh)
+        bad = dict(meta, features_v5_hash="0" * 16)
+        mp_bad = os.path.join(models, "st_v5", "model_bad.json")
+        with open(mp_bad, "w") as fh:
+            json.dump(bad, fh)
+        try:
+            run(["predict.py", "--data-dir", dirty, "--date", days[2], "--out", os.path.join(work, "bad5.parquet"),
+                 "--model", mp_bad], "predict v5 чужая версия")
+            raise AssertionError("predict.py принял модель другой версии features_v5.py")
+        except RuntimeError as e:
+            assert "features_v5.py" in str(e), str(e)[-300:]
+        return msg + "; EWMA, маскировка USDC, predict 3 дня, причинность прогнозов и признаков, отпечаток — OK"
+    check("признаки v5: кэш, эксперимент, predict, причинность", t_v5)
+
     def t_train():
         out = run(["train.py", "--data-dir", dirty, "--train", days[0], days[2], "--valid", days[3], days[4],
                    "--out", os.path.join(work, "train_model.json")], "train")

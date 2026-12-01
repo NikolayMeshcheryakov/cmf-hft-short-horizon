@@ -1,5 +1,4 @@
 {
- "type": "catboost",
  "features": [
   "imb1",
   "micro_bps",
@@ -76,60 +75,81 @@
   "sret_5",
   "sret_20",
   "simb1",
-  "savail"
+  "savail",
+  "own_ret_1",
+  "own_ret_2",
+  "own_ret_3",
+  "lead1_ret_1",
+  "lead1_ret_2",
+  "lead1_ret_3",
+  "lead1_avail",
+  "lead2_ret_1",
+  "lead2_ret_2",
+  "lead2_ret_3",
+  "lead2_avail",
+  "alt1_gapdev_50",
+  "alt1_gapdev_150",
+  "alt1_gapdev_600",
+  "alt2_gapdev_50",
+  "alt2_gapdev_150",
+  "alt2_gapdev_600",
+  "pdi_05",
+  "pdi_10",
+  "sbasis_dev_3000",
+  "peer_qi",
+  "peer_qi_20",
+  "peer_dqi_5",
+  "queue_race_50",
+  "queue_race_300",
+  "tfi_1",
+  "tfi_2",
+  "alt1_gapdev_ewm",
+  "alt2_gapdev_ewm"
  ],
- "name": "fin_cb",
- "train": [
-  "2025-09-15",
-  "2026-09-14"
- ],
- "precision": "float32",
  "fhash": "40718fe2cea087ba",
  "features_hash": "5bb8d7ab72eba2d4",
- "pred_std": {
-  "BTCUSDT_PERP": {
-   "y_500ms": 0.1954617140788171,
-   "y_2s": 0.20672549540656035,
-   "y_8s": 0.17405405816267264
-  },
-  "ETHUSDT_PERP": {
-   "y_500ms": 0.18814799373398464,
-   "y_2s": 0.1875931744852889,
-   "y_8s": 0.1496592484872158
-  },
-  "SOLUSDT_PERP": {
-   "y_500ms": 0.1734872849947048,
-   "y_2s": 0.18277948793970422,
-   "y_8s": 0.15337637745262672
-  },
-  "1000PEPEUSDT_PERP": {
-   "y_500ms": 0.17951116375376494,
-   "y_2s": 0.16440169226198717,
-   "y_8s": 0.12391624575539348
-  }
- },
  "features_v2_hash": "5c70d969e1724b07",
  "features_v3_hash": "c5874733fb686a00",
- "files": {
+ "features_v4_hash": "8fe5608f93cfe402",
+ "features_v5_hash": "13c825d9c9b7e3a4",
+ "type": "gru3",
+ "name": "fin20_gru3",
+ "train": [
+  "2026-04-18",
+  "2026-09-14"
+ ],
+ "precision": "float64",
+ "file": "gru3.npz",
+ "inst_index": {
+  "BTCUSDT_PERP": 0,
+  "ETHUSDT_PERP": 1,
+  "SOLUSDT_PERP": 2,
+  "1000PEPEUSDT_PERP": 3
+ },
+ "pred_std": {
   "BTCUSDT_PERP": {
-   "y_500ms": "BTCUSDT_PERP_y_500ms.cbm",
-   "y_2s": "BTCUSDT_PERP_y_2s.cbm",
-   "y_8s": "BTCUSDT_PERP_y_8s.cbm"
+   "y_500ms": 0.24915188550949097,
+   "y_2s": 0.21983496844768524,
+   "y_8s": 0.16573560237884521
   },
   "ETHUSDT_PERP": {
-   "y_500ms": "ETHUSDT_PERP_y_500ms.cbm",
-   "y_2s": "ETHUSDT_PERP_y_2s.cbm",
-   "y_8s": "ETHUSDT_PERP_y_8s.cbm"
+   "y_500ms": 0.2170308232307434,
+   "y_2s": 0.18559016287326813,
+   "y_8s": 0.13419027626514435
   },
   "SOLUSDT_PERP": {
-   "y_500ms": "SOLUSDT_PERP_y_500ms.cbm",
-   "y_2s": "SOLUSDT_PERP_y_2s.cbm",
-   "y_8s": "SOLUSDT_PERP_y_8s.cbm"
+   "y_500ms": 0.2192119061946869,
+   "y_2s": 0.19471324980258942,
+   "y_8s": 0.14099647104740143
   },
   "1000PEPEUSDT_PERP": {
-   "y_500ms": "1000PEPEUSDT_PERP_y_500ms.cbm",
-   "y_2s": "1000PEPEUSDT_PERP_y_2s.cbm",
-   "y_8s": "1000PEPEUSDT_PERP_y_8s.cbm"
+   "y_500ms": 0.20360714197158813,
+   "y_2s": 0.17493514716625214,
+   "y_8s": 0.12144716084003448
   }
- }
+ },
+ "feat_id": "gru3_105",
+ "layers": 2,
+ "hidden": 256,
+ "seeds": 2
 }

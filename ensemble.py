@@ -139,12 +139,80 @@ def fit_weights(stats, grid, mode, day_sel=None):
     return W
 
 
+def proj_simplex(v):
+    """Евклидова проекция на {w ≥ 0, Σw = 1}."""
+    u = np.sort(v)[::-1]
+    css = np.cumsum(u)
+    k = np.nonzero(u * np.arange(1, len(v) + 1) > (css - 1))[0][-1]
+    return np.maximum(v - (css[k] - 1) / (k + 1), 0.0)
+
+
+def _obj_grad(w, blocks):
+    """Сумма по клеткам группы средней дневной корреляции и её градиент по w.
+    r_d = w·c_d / sqrt(wᵀS_d w · v_d)."""
+    f, g = 0.0, np.zeros_like(w)
+    for C, S, V in blocks:
+        num = C @ w                                   # D
+        Sw = S @ w                                    # D×M
+        q = Sw @ w                                    # D
+        ok = (q > 0) & (V > 0)
+        if not ok.any():
+            continue
+        den = np.sqrt(q[ok] * V[ok])
+        r = num[ok] / den
+        f += r.mean()
+        gd = C[ok] / den[:, None] - (r / q[ok])[:, None] * Sw[ok]
+        g += gd.mean(0)
+    return f, g
+
+
+def fit_weights_opt(stats, M, mode, day_sel=None, iters=400):
+    """Стекинг (ESL 8.8, Breiman 1996), но целевая функция — сама метрика: средняя дневная корреляция
+    смеси, w ≥ 0, Σw = 1. Проекционный градиентный подъём с подбором шага; старты — поровну и каждая
+    модель по отдельности. Те же группы клеток, что у перебора по сетке."""
+    groups = {"global": [CELLS], "horizon": [[c for c in CELLS if c[1] == h] for h in HORIZONS],
+              "cell": [[c] for c in CELLS]}[mode]
+    W = {}
+    for g in groups:
+        blocks = []
+        for c in g:
+            dd, C, S, V = stats[c]
+            sel = np.ones(len(dd), bool) if day_sel is None else np.array([day_sel(d) for d in dd])
+            if sel.sum():
+                blocks.append((C[sel], S[sel], V[sel]))
+        best_w, best_f = np.full(M, 1 / M), -np.inf
+        for w0 in [np.full(M, 1 / M)] + [np.eye(M)[k] for k in range(M)]:
+            w, (f, gr) = w0.copy(), _obj_grad(w0, blocks)
+            step = 1.0
+            for _ in range(iters):
+                while step > 1e-8:
+                    wn = proj_simplex(w + step * gr)
+                    fn, gn = _obj_grad(wn, blocks)
+                    if fn >= f - 1e-12:
+                        break
+                    step *= 0.5
+                if step <= 1e-8 or np.abs(wn - w).max() < 1e-7:
+                    break
+                w, f, gr = wn, fn, gn
+                step = min(step * 2, 1.0)
+            if f > best_f:
+                best_f, best_w = f, w
+        for c in g:
+            W[c] = best_w
+    return W
+
+
 def cmd_fit(a):
     members = a.members
     stats = load_stats(a.preds_dir, members, a.results)
     M = len(members)
-    grid = simplex(M, a.step)
-    print(f"участников {M}, вариантов весов {len(grid):,}, дней {len(stats[CELLS[0]][0])}")
+    if a.method == "grid":
+        grid = simplex(M, a.step)
+        print(f"участников {M}, вариантов весов {len(grid):,}, дней {len(stats[CELLS[0]][0])}")
+        fitw = lambda mode, day_sel=None: fit_weights(stats, grid, mode, day_sel)
+    else:
+        print(f"участников {M}, веса — стекингом по самой метрике (без сетки), дней {len(stats[CELLS[0]][0])}")
+        fitw = lambda mode, day_sel=None: fit_weights_opt(stats, M, mode, day_sel)
     print(f"\n{'модель':24} {'SCORE':>8}")
     single = {}
     for k, m in enumerate(members):
@@ -158,10 +226,10 @@ def cmd_fit(a):
     res = {}
     print(f"\n{'веса':10} {'на всех днях':>13} {'честно (чёт/нечёт)':>20}")
     for mode in ("global", "horizon", "cell"):
-        full = score_of(stats, fit_weights(stats, grid, mode))[0]
+        full = score_of(stats, fitw(mode))[0]
         cv = []
         for f in (0, 1):
-            W = fit_weights(stats, grid, mode, lambda d, f=f: odd.get(d, 0) == f)
+            W = fitw(mode, lambda d, f=f: odd.get(d, 0) == f)
             cv.append(score_of(stats, W, lambda d, f=f: odd.get(d, 0) != f)[0])
         res[mode] = float(np.mean(cv))
         print(f"{mode:10} {full:13.4f} {res[mode]:20.4f}")
@@ -173,16 +241,16 @@ def cmd_fit(a):
         cv_single.append(score_of(stats, {c: np.eye(M)[pick] for c in CELLS}, lambda d, f=f: odd.get(d, 0) != f)[0])
     cv_single = float(np.mean(cv_single))
     mode = max(res, key=res.get)
-    W = fit_weights(stats, grid, mode)
+    W = fitw(mode)
     print(f"\nлучший одиночный: {best_single:.4f} (честно {cv_single:.4f});  "
           f"ансамбль «{mode}»: честно {res[mode]:.4f}  → прирост {res[mode] - cv_single:+.4f}")
     print("\nвеса:")
     for c in CELLS:
         print(f"  {c[0]:18} {c[1]:8} " + "  ".join(f"{m}={w:.2f}" for m, w in zip(members, W[c])))
-    used = [m for k, m in enumerate(members) if any(W[c][k] > 0 for c in CELLS)]
+    used = [m for k, m in enumerate(members) if any(W[c][k] > 0.005 for c in CELLS)]
     print(f"\nв ансамбль вошли: {', '.join(used)}")
     with open(a.out, "w") as f:
-        json.dump({"members": members, "mode": mode, "cv_score": res[mode], "cv_best_single": cv_single,
+        json.dump({"members": members, "mode": mode, "method": a.method, "cv_score": res[mode], "cv_best_single": cv_single,
                    "kinds": [load_stats.ident[m][0] for m in members],
                    "feats": [load_stats.ident[m][1] for m in members],
                    "weights": {i: {h: W[(i, h)].tolist() for h in HORIZONS} for i in TARGET_INSTRUMENTS}},
@@ -210,7 +278,8 @@ def check_ident(w, k, name, kind, feat):
     if wk is None:
         print(f"  ВНИМАНИЕ: в весах нет типа участника №{k + 1} (подобраны старым ensemble.py) — порядок не проверен")
         return
-    if kind != wk:
+    alias = {"gru3s": "gru3"}   # gru3s = тот же gru3 на других сидах; в model.json тип «gru3»
+    if alias.get(kind, kind) != alias.get(wk, wk):
         raise SystemExit(f"участник №{k + 1}: {name} — модель «{kind}», а вес подбирался для «{wk}» "
                          f"({w['members'][k]}). Порядок участников перепутан?")
     if feat is not None and wf is not None and feat != wf:
@@ -235,6 +304,26 @@ def cmd_eval(a):
         print(f"  {c[0]:18} {c[1]:8} {cells[c]:.4f}")
 
 
+def regime_block(path, w):
+    """Масштаб по режиму GARCH для predict.py из отчёта regimes.py (вариант garch_scale, подобран на
+    внутренней проверке): пороги σ, параметры GARCH и множители [1, g_середина, g_буря] по клеткам."""
+    with open(path) as f:
+        rc = json.load(f)
+    if list(rc["members"]) != list(w["members"]):
+        raise SystemExit(f"{path}: подобрано для участников {rc['members']}, а веса — для {w['members']}")
+    var = rc["variants"].get("garch_scale")
+    if var is None:
+        raise SystemExit(f"{path}: нет варианта garch_scale")
+    mult = {}
+    for i, h in CELLS:
+        W = np.array(var[i][h], float)                    # 3 режима × участники; режим r = g_r · w0
+        s0 = W[0].sum()
+        if s0 > 0:
+            mult.setdefault(i, {})[h] = [float(W[r].sum() / s0) for r in range(3)]
+    return {"kind": "garch_scale", "source": os.path.abspath(path), "thresholds": rc["thresholds"]["garch"],
+            "garch": rc["garch"], "mult": mult}
+
+
 def cmd_build(a):
     w = load_weights(a.weights, a.models)
     os.makedirs(a.out, exist_ok=True)
@@ -245,7 +334,7 @@ def cmd_build(a):
         with open(mp) as f:
             meta = json.load(f)
         from experiment import feats_id
-        check_ident(w, k, mp, meta.get("type"), feats_id(meta["features"]))
+        check_ident(w, k, mp, meta.get("kind") or meta.get("type"), meta.get("feat_id") or feats_id(meta["features"]))
         ps = meta.get("pred_std")
         if not ps:
             raise SystemExit(f"{mp}: нет pred_std — модель сохранена старым experiment.py, переобучите")
@@ -264,9 +353,15 @@ def cmd_build(a):
         shutil.copytree(os.path.dirname(os.path.abspath(mp)), dst)
         members.append({"path": f"members/{len(members)}/{os.path.basename(mp)}", "coef": coef,
                         "source": os.path.abspath(mp), "type": meta.get("type")})
+    model = {"type": "ensemble", "members": members, "weights_file": os.path.abspath(a.weights)}
+    if a.regime:
+        model["regime"] = regime_block(a.regime, w)
+        print(f"  масштаб по режиму GARCH из {a.regime}: " + "; ".join(
+            f"{i[:4]} " + " ".join(f"{g[1]:.2f}/{g[2]:.2f}" for g in model['regime']['mult'][i].values())
+            for i in model["regime"]["mult"]))
     out = os.path.join(a.out, "model.json")
     with open(out, "w") as f:
-        json.dump({"type": "ensemble", "members": members, "weights_file": os.path.abspath(a.weights)}, f, indent=1)
+        json.dump(model, f, indent=1)
     print(f"ансамбль из {len(members)} моделей: {out}  (для сдачи: predict.py --model {out})")
 
 
@@ -278,6 +373,8 @@ def main():
     f.add_argument("--members", nargs="+", required=True)
     f.add_argument("--results", default="results")
     f.add_argument("--step", type=float, default=0.05)
+    f.add_argument("--method", choices=["grid", "stack"], default="grid",
+                   help="grid — перебор по сетке (шаг --step); stack — стекинг по метрике, быстро и для любого числа участников")
     f.add_argument("--out", required=True)
     e = sub.add_parser("eval")
     e.add_argument("--preds-dir", required=True)
@@ -288,6 +385,7 @@ def main():
     b.add_argument("--weights", required=True)
     b.add_argument("--models", nargs="+", required=True)
     b.add_argument("--out", required=True)
+    b.add_argument("--regime", default=None, help="results/regimes_<ens>.json — масштаб по режиму GARCH")
     a = ap.parse_args()
     {"fit": cmd_fit, "eval": cmd_eval, "build": cmd_build}[a.cmd](a)
 
